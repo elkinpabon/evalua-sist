@@ -56,38 +56,17 @@
   max-width: 28rem;
   margin-bottom: 1.25rem;
 }
-.indicators {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-  padding: 1.3rem;
-  background: #f0e5e7;
-  border-radius: 12px;
+.results-note {
+  max-width: 65ch;
+  margin: 1.4rem 0;
+  font-variant-numeric: tabular-nums;
 }
-.indicators > div {
-  padding-left: 0.9rem;
-  border-left: 3px solid #bf8093;
-}
-.indicators dt {
-  color: var(--wine);
-  font-size: 0.9rem;
-  font-weight: 650;
-}
-.indicators dd {
-  font-size: clamp(1.5rem, 3vw, 2.35rem);
-  font-weight: 650;
-  letter-spacing: -0.045em;
-}
-.indicators small,
 .score-chart p {
   color: var(--muted);
 }
 .score-chart {
   margin: 1.6rem 0;
-  padding: 1.25rem;
-  background: white;
-  border: 1px solid var(--rule);
-  border-radius: 12px;
+  max-width: 46rem;
 }
 .score-chart p {
   margin: 0.4rem 0;
@@ -117,11 +96,11 @@
 }
 .metrics-table {
   margin: 1rem 0;
-  border: 1px solid var(--rule);
-  border-radius: 10px;
+  border-top: 2px solid var(--wine);
   overflow: hidden;
   background: white;
   font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
 }
 .metrics-table th,
 .metrics-table td {
@@ -133,19 +112,9 @@
   background: #f3edef;
   font-weight: 650;
 }
-.metrics-table .p-tag {
-  padding: 0.23rem 0.45rem;
-  border-radius: 5px;
-  font-weight: 600;
-  font-size: 0.8rem;
-}
-.tag-pending {
-  background: #f7e9d6;
-  color: #64421f;
-}
-.tag-finished {
-  background: #e1f0e5;
-  color: #2c543a;
+.metrics-table .text-button {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .mini-progress {
   min-width: 3.5rem;
@@ -266,20 +235,6 @@
   .profile .emblem {
     width: 27px;
   }
-  .indicators {
-    grid-template-columns: 1fr;
-    gap: 0.7rem;
-    padding: 1rem;
-  }
-  .indicators > div {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-  }
-  .indicators dd {
-    grid-row: 1/3;
-    grid-column: 2;
-  }
   .metrics-table th,
   .metrics-table td {
     padding: 0.4rem 0.27rem;
@@ -287,9 +242,6 @@
   }
   .metrics-table .text-button {
     padding: 0.3rem;
-  }
-  .metrics-table .p-tag {
-    font-size: 0.7rem;
   }
   .round-guide dl {
     flex-wrap: wrap;
@@ -308,9 +260,7 @@
     130% 210px;
   background-repeat: no-repeat;
 }
-.round-guide,
-.progress-panel,
-.launcher {
+.round-guide {
   background-image: url("/ondas.svg");
   background-repeat: no-repeat;
   background-position: right bottom;

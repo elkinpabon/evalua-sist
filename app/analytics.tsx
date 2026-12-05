@@ -2,7 +2,6 @@ import { useState } from "react";
 import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
 import { ProgressBar } from "primereact/progressbar";
-import { Tag } from "primereact/tag";
 import { percent, type Dashboard, type SessionRow } from "./model";
 
 export function Analytics({
@@ -27,7 +26,7 @@ export function Analytics({
   return (
     <section className="analytics">
       <label className="bank-filter">
-        Evaluar banco
+        Banco de preguntas
         <select value={bank} onChange={(e) => setBank(Number(e.target.value))}>
           <option value={0}>Todos los bancos</option>
           {data.banks.map((b) => (
@@ -37,51 +36,21 @@ export function Analytics({
           ))}
         </select>
       </label>
-      <dl className="indicators">
-        <div>
-          <dt>Precisión</dt>
-          <dd>{answered ? `${percent(correct, answered)} %` : "—"}</dd>
-          <small>
-            {correct} aciertos de {answered} respuestas
-          </small>
-        </div>
-        <div>
-          <dt>Respuestas incorrectas</dt>
-          <dd>{answered - correct}</dd>
-          <small>Excluye las pendientes</small>
-        </div>
-        <div>
-          <dt>Rondas completadas</dt>
-          <dd>
-            {completed.length} / {rounds.length}
-          </dd>
-          <small>{rounds.length - completed.length} en curso</small>
-        </div>
-      </dl>
-      <section className="score-chart">
-        <h2>Evolución de resultados</h2>
-        <p>Porcentaje de aciertos en las últimas siete rondas completadas.</p>
-        {scores.length ? (
-          <ol>
-            {scores.map((r) => (
-              <li key={r.id}>
-                <span>Ronda {r.id}</span>
-                <ProgressBar
-                  aria-label={`Puntuación de la ronda ${r.id}`}
-                  value={percent(r.correct, r.total)}
-                  showValue={false}
-                />
-                <b>{percent(r.correct, r.total)} %</b>
-              </li>
-            ))}
-          </ol>
+      <p className="results-note">
+        {answered ? (
+          <>
+            Acertaste{" "}
+            <strong>
+              {correct} de {answered}
+            </strong>{" "}
+            ({percent(correct, answered)} %). Errores: {answered - correct}.
+          </>
         ) : (
-          <div className="empty">
-            Completa una ronda para ver tu primera puntuación.
-          </div>
-        )}
-      </section>
-      <h2>Avance por ronda</h2>
+          "Aún no hay respuestas."
+        )}{" "}
+        Rondas completas: {completed.length} de {rounds.length}. En curso:{" "}
+        {rounds.length - completed.length}.
+      </p>
       <DataTable
         key={bank}
         value={rounds}
@@ -98,11 +67,11 @@ export function Analytics({
           body={(r: SessionRow) => (
             <button
               className="text-button"
+              aria-label={`Abrir ronda ${r.id}`}
               disabled={busy}
               onClick={() => open(r.id)}
             >
-              #{r.id}
-              <span className="pi pi-angle-right" aria-hidden="true" />
+              {r.id}
             </button>
           )}
         />
@@ -127,14 +96,31 @@ export function Analytics({
         />
         <Column
           header="Estado"
-          body={(r: SessionRow) => (
-            <Tag
-              className={r.finished_at ? "tag-finished" : "tag-pending"}
-              value={r.finished_at ? "Completa" : "En curso"}
-            />
-          )}
+          body={(r: SessionRow) => (r.finished_at ? "Completa" : "En curso")}
         />
       </DataTable>
+      <section className="score-chart">
+        <h2>Resultados de las últimas rondas</h2>
+        {scores.length ? (
+          <ol>
+            {scores.map((r) => (
+              <li key={r.id}>
+                <span>Ronda {r.id}</span>
+                <ProgressBar
+                  aria-label={`Puntuación de la ronda ${r.id}`}
+                  value={percent(r.correct, r.total)}
+                  showValue={false}
+                />
+                <b>{percent(r.correct, r.total)} %</b>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p>
+            Cuando termines una ronda, aquí verás su porcentaje de aciertos.
+          </p>
+        )}
+      </section>
     </section>
   );
 }

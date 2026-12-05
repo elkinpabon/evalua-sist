@@ -17,7 +17,7 @@ body {
   background: var(--paper);
   color: var(--ink);
   font:
-    16px/1.55 "DM Sans Variable",
+    17px/1.5 "Source Sans 3 Variable",
     sans-serif;
   overflow-wrap: anywhere;
 }
@@ -33,18 +33,19 @@ dd {
 h1,
 h2,
 h3 {
+  font-family: "Bitter Variable", Georgia, serif;
   line-height: 1.13;
   text-wrap: balance;
 }
 h1 {
   font-size: clamp(1.65rem, 2.8vw, 2.35rem);
-  letter-spacing: -0.067em;
-  font-weight: 730;
+  letter-spacing: -0.028em;
+  font-weight: 570;
 }
 h2 {
   font-size: clamp(1.18rem, 1.6vw, 1.48rem);
-  letter-spacing: -0.048em;
-  font-weight: 720;
+  letter-spacing: -0.02em;
+  font-weight: 550;
 }
 h3 {
   font-size: 1.1rem;
@@ -154,6 +155,7 @@ form > button {
   justify-self: start;
 }
 .brand {
+  font-family: "DM Sans Variable", sans-serif;
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
@@ -239,9 +241,14 @@ form > button {
   left: 50%;
   transform: translate(-50%, -50%) rotate(12deg);
   border-radius: 4px;
-  background: linear-gradient(#8a3855, #8a3855) 73% 0 / 12% 18% no-repeat,
-    repeating-linear-gradient(to bottom, #c6959c 0 3px, transparent 3px 15px) center / 65% 42% no-repeat #ffeddf;
-  box-shadow: -7px 5px #e8a8b4, -14px 10px #bb627e, -21px 15px #923651;
+  background:
+    linear-gradient(#8a3855, #8a3855) 73% 0 / 12% 18% no-repeat,
+    repeating-linear-gradient(to bottom, #c6959c 0 3px, transparent 3px 15px)
+      center / 65% 42% no-repeat #ffeddf;
+  box-shadow:
+    -7px 5px #e8a8b4,
+    -14px 10px #bb627e,
+    -21px 15px #923651;
 }
 .jacket-foot {
   display: flex;
@@ -382,8 +389,7 @@ form > button {
   max-width: 1140px;
   margin: auto;
 }
-.context,
-.launcher-top {
+.context {
   display: flex;
   align-items: center;
   gap: 0.55rem;
@@ -405,45 +411,29 @@ form > button {
   gap: clamp(1rem, 2vw, 1.8rem);
 }
 .launcher {
-  background: var(--wine);
-  color: #fff1ed;
-  padding: clamp(1.4rem, 3vw, 2.7rem);
-  border-radius: 16px 34px 16px 16px;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
+  align-self: start;
 }
-.launcher:before,
-.launcher:after {
-  content: "";
-  position: absolute;
-  width: 140px;
-  height: 200px;
-  border: 1px solid #b8688059;
-  border-radius: 12px;
-  z-index: -1;
-  transform: rotate(29deg);
-  right: -37px;
-  top: -77px;
+.place-marker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  padding: 1.15rem 1.4rem;
+  background: #f1e8e9;
+  border-left: 5px solid var(--wine);
 }
-.launcher:after {
-  transform: rotate(40deg);
-  right: -51px;
+.place-marker p,
+.place-marker small {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.place-marker h2 {
+  margin: 0.25rem 0;
 }
 .launcher h2 {
-  font-size: clamp(1.6rem, 2.3vw, 2.25rem);
-  margin: 0.5rem 0 1.55rem;
-}
-.launcher-top {
-  color: #f4c2ca;
-}
-.launcher label {
-  color: #f4dfe4;
-}
-.launcher input,
-.launcher select {
-  background: #fffbf9;
-  border: 0;
+  margin: 0 0 1rem;
 }
 .count-row {
   display: flex;
@@ -455,12 +445,11 @@ form > button {
 }
 .count-row small {
   padding-bottom: 0.3rem;
-  color: #f4c2ca;
+  color: var(--muted);
 }
 .progress-panel {
-  padding: clamp(1.4rem, 3vw, 2.5rem);
-  background: #f2e7e8;
-  border-radius: 16px;
+  padding: 0 0 0 clamp(1rem, 3vw, 2.5rem);
+  border-left: 1px solid var(--rule);
   display: flex;
   flex-direction: column;
 }
@@ -470,9 +459,9 @@ form > button {
   line-height: 1;
 }
 .accuracy strong {
-  font-size: clamp(2.5rem, 4vw, 3.8rem);
-  font-weight: 590;
-  letter-spacing: -0.09em;
+  font-size: 2.35rem;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
 }
 .accuracy span {
   font-size: 1.4rem;
@@ -836,6 +825,9 @@ progress::-moz-progress-bar {
     margin-bottom: 1.25rem;
   }
   .progress-panel {
+    padding: 1rem 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--rule);
     display: grid;
     grid-template-columns: 1fr 1.25fr;
     column-gap: 1.2rem;

@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/source-sans-3";
+import "@fontsource-variable/bitter";
 import "primeicons/primeicons.css";
 import "./style.css";
 import "./study.css";

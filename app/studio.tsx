@@ -32,6 +32,7 @@ export default function Studio({
   const [bank, setBank] = useState(first?.id ?? 0),
     [count, setCount] = useState(String(Math.min(70, first?.quantity ?? 70)));
   const active = data.banks.find((b) => b.id === bank);
+  const pending = data.rounds.find((r) => !r.finished_at);
   const lock = useRef(false),
     requestId = useRef<string | null>(null);
   async function perform(work: () => Promise<void>) {
@@ -109,40 +110,41 @@ export default function Studio({
           ) : (
             <div key={section} className="page-in">
               <header className="page-heading">
-                <span className="context">
-                  <Icon name="bookmark" /> Espacio de práctica
-                </span>
                 <h1>
                   {section === "Panel"
                     ? "Mi estudio"
                     : section === "Bancos"
                       ? "Mis bancos"
                       : section === "Avances"
-                        ? "Dashboard de avances"
+                        ? "Registro de avances"
                         : section === "Perfil"
                           ? "Mi perfil"
                           : "Historial de rondas"}
                 </h1>
-                <p>
-                  {section === "Panel"
-                    ? "Elige qué practicar hoy."
-                    : section === "Bancos"
-                      ? "Tus cuestionarios, listos para una nueva ronda."
-                      : section === "Avances"
-                        ? "Consulta tu precisión, tus resultados y cuánto te queda por responder."
-                        : section === "Perfil"
-                          ? "Personaliza cómo apareces en EducaSist."
-                          : "Continúa una ronda pendiente o repasa sus respuestas."}
-                </p>
               </header>
               {section === "Panel" ? (
                 <>
+                  {pending && (
+                    <section className="place-marker">
+                      <div>
+                        <p>Donde te quedaste</p>
+                        <h2>{pending.title}</h2>
+                        <small>
+                          Ronda {pending.id} · {pending.answered} de{" "}
+                          {pending.total} respondidas
+                        </small>
+                      </div>
+                      <button
+                        className="primary"
+                        disabled={busy}
+                        onClick={() => openSaved(pending.id)}
+                      >
+                        Retomar ronda
+                      </button>
+                    </section>
+                  )}
                   <div className="workbench">
                     <section className="launcher">
-                      <div className="launcher-top">
-                        <Icon name="clone" />
-                        <span>Simulador</span>
-                      </div>
                       <h2>Nueva ronda</h2>
                       <form
                         onSubmit={(e) => {
@@ -202,8 +204,11 @@ export default function Studio({
                             Sin repetir
                           </small>
                         </div>
-                        <button className="light" disabled={busy || !active}>
-                          Comenzar ronda <Icon name="play" />
+                        <button
+                          className={pending ? "secondary" : "primary"}
+                          disabled={busy || !active}
+                        >
+                          Comenzar ronda
                         </button>
                       </form>
                     </section>
