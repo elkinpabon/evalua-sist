@@ -1,0 +1,7 @@
+.env*
+.git
+.opencode
+evaluacion
+CA Cert
+scripts
+tests
