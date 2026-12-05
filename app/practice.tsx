@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Icon } from "./chrome";
 import { questionText } from "../lib/question-text.mjs";
 import { QuestionCopy, InlineText } from "./question-copy";
@@ -128,15 +128,53 @@ export function Reader({
     ),
   );
   const [selected, setSelected] = useState<number | null>(null);
+  const [quick, setQuick] = useState(() => {
+    try {
+      return localStorage.getItem("educasist.mode") === "quick";
+    } catch {
+      return false;
+    }
+  });
+  const [autoNext, setAutoNext] = useState<number | null>(null);
   const q = round.items[index],
     done = q.chosen !== null;
   const answered = round.items.filter((q) => q.chosen !== null).length;
   const sound = useAnswerSound();
   const letter = (i: number) => String.fromCharCode(65 + i);
-  function flip(i: number) {
+  const flip = useCallback((i: number) => {
+    setAutoNext(null);
     setIndex(i);
     setSelected(null);
     window.scrollTo(0, 0);
+  }, []);
+  useEffect(() => {
+    if (autoNext === null) return;
+    const timer = window.setTimeout(() => flip(autoNext), 3000);
+    return () => window.clearTimeout(timer);
+  }, [autoNext, flip]);
+  function changeMode(nextQuick: boolean) {
+    setQuick(nextQuick);
+    setAutoNext(null);
+    setSelected(null);
+    try {
+      localStorage.setItem("educasist.mode", nextQuick ? "quick" : "manual");
+    } catch {}
+  }
+  function submit(choice: number) {
+    void perform(async () => {
+      sound.prepare();
+      const graded = await api("answer", {
+        id: round.id,
+        position: q.position,
+        choice,
+      });
+      update(graded);
+      const item = graded.items[index];
+      if (item.chosen !== null) {
+        sound.play(item.answer === item.chosen);
+        if (quick && index + 1 < graded.items.length) setAutoNext(index + 1);
+      }
+    });
   }
   return (
     <div className="reading-layout">
@@ -179,6 +217,17 @@ export function Reader({
             {sound.enabled ? "Sonido activo" : "Sin sonido"}
           </button>
         </div>
+        <label className="practice-mode">
+          Modo de práctica
+          <select
+            value={quick ? "quick" : "manual"}
+            disabled={busy}
+            onChange={(e) => changeMode(e.target.value === "quick")}
+          >
+            <option value="manual">Manual · confirmar respuesta</option>
+            <option value="quick">Rápido · avanzar en 3 segundos</option>
+          </select>
+        </label>
         {round.finished_at && (
           <p className="message good">
             Ronda completada:{" "}
@@ -207,7 +256,10 @@ export function Reader({
                   disabled={busy || done}
                   aria-pressed={(q.chosen ?? selected) === i}
                   className={`option ${correct ? "right" : wrong ? "wrong" : !done && selected === i ? "selected" : ""}`}
-                  onClick={() => setSelected(i)}
+                  onClick={() => {
+                    setSelected(i);
+                    if (quick) submit(i);
+                  }}
                 >
                   <b>{letter(i)}</b>
                   <span>
@@ -220,28 +272,18 @@ export function Reader({
               );
             })}
           </div>
-          {!done ? (
+          {!done && !quick && (
             <button
               className="primary"
               disabled={selected === null || busy}
-              onClick={() =>
-                perform(async () => {
-                  sound.prepare();
-                  const graded = await api("answer", {
-                    id: round.id,
-                    position: q.position,
-                    choice: selected,
-                  });
-                  update(graded);
-                  const item = graded.items[index];
-                  if (item.chosen !== null)
-                    sound.play(item.answer === item.chosen);
-                })
-              }
+              onClick={() => {
+                if (selected !== null) submit(selected);
+              }}
             >
               Comprobar respuesta <Icon name="check" />
             </button>
-          ) : (
+          )}
+          {done && (
             <aside className="feedback" aria-live="polite">
               <h3>
                 {q.chosen === q.answer
@@ -256,8 +298,12 @@ export function Reader({
                   }
                 />
               </p>
+              {autoNext !== null && (
+                <p className="next-hint">Siguiente pregunta en 3 segundos.</p>
+              )}
               {!q.reason && admin && (
                 <form
+                  onFocus={() => setAutoNext(null)}
                   onSubmit={(e) => {
                     e.preventDefault();
                     const reason = new FormData(e.currentTarget).get("reason");
