@@ -1,4 +1,5 @@
 :root {
+  --typeface: "DM Sans Variable", "DM Sans", sans-serif;
   --wine: #541631;
   --berry: #842d51;
   --rose: #eaaeae;
@@ -16,9 +17,7 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font:
-    17px/1.5 "Source Sans 3 Variable",
-    sans-serif;
+  font: 16px/1.55 var(--typeface);
   overflow-wrap: anywhere;
 }
 h1,
@@ -33,19 +32,19 @@ dd {
 h1,
 h2,
 h3 {
-  font-family: "Bitter Variable", Georgia, serif;
-  line-height: 1.13;
+  font-family: inherit;
+  line-height: 1.18;
   text-wrap: balance;
 }
 h1 {
   font-size: clamp(1.65rem, 2.8vw, 2.35rem);
   letter-spacing: -0.028em;
-  font-weight: 570;
+  font-weight: 660;
 }
 h2 {
   font-size: clamp(1.18rem, 1.6vw, 1.48rem);
   letter-spacing: -0.02em;
-  font-weight: 550;
+  font-weight: 630;
 }
 h3 {
   font-size: 1.1rem;
@@ -155,7 +154,7 @@ form > button {
   justify-self: start;
 }
 .brand {
-  font-family: "DM Sans Variable", sans-serif;
+  font-family: var(--typeface);
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
@@ -414,15 +413,47 @@ form > button {
   align-self: start;
 }
 .place-marker {
-  display: flex;
-  flex-wrap: wrap;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  gap: clamp(1rem, 2vw, 1.8rem);
   margin-bottom: 2rem;
-  padding: 1.15rem 1.4rem;
-  background: #f1e8e9;
-  border-left: 5px solid var(--wine);
+  padding: 0 clamp(1rem, 2vw, 1.65rem) 1.3rem;
+  background: #fffaf5;
+  border: 1px solid #ddcdd0;
+  border-radius: 3px 12px 5px 3px;
+  box-shadow:
+    0 3px 0 -1px #f3e9e2,
+    0 4px 0 -1px #ddcdd0;
+}
+.place-marker .round-tab {
+  align-self: start;
+  display: grid;
+  justify-items: center;
+  padding: 1rem 0.65rem 1.5rem;
+  min-width: 3.4rem;
+  background: var(--wine);
+  color: #fff4ef;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 8px), 0 100%);
+  font-variant-numeric: tabular-nums;
+}
+.round-tab span {
+  font-size: 0.76rem;
+}
+.round-tab strong {
+  font-size: 1.22rem;
+  font-weight: 620;
+}
+.resume-copy,
+.place-marker button {
+  margin-top: 1.25rem;
+}
+.resume-copy progress {
+  display: block;
+  margin: 0.7rem 0 0.25rem;
+  max-width: 22rem;
+  height: 5px;
 }
 .place-marker p,
 .place-marker small {
@@ -817,6 +848,15 @@ progress::-moz-progress-bar {
   .workbench,
   .importer {
     grid-template-columns: 1fr;
+  }
+  .place-marker {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 0.8rem;
+  }
+  .place-marker button {
+    grid-column: 2;
+    justify-self: start;
+    margin-top: 0.8rem;
   }
   .importer {
     gap: 1rem;

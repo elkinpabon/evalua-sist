@@ -126,12 +126,20 @@ export default function Studio({
                 <>
                   {pending && (
                     <section className="place-marker">
-                      <div>
+                      <div className="round-tab">
+                        <span>Ronda</span>
+                        <strong>{pending.id}</strong>
+                      </div>
+                      <div className="resume-copy">
                         <p>Donde te quedaste</p>
                         <h2>{pending.title}</h2>
+                        <progress
+                          aria-label="Progreso de la ronda pendiente"
+                          max={pending.total}
+                          value={pending.answered}
+                        />
                         <small>
-                          Ronda {pending.id} · {pending.answered} de{" "}
-                          {pending.total} respondidas
+                          {pending.answered} de {pending.total} respondidas
                         </small>
                       </div>
                       <button

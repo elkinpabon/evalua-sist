@@ -36,18 +36,31 @@ export function Analytics({
           ))}
         </select>
       </label>
-      <p className="results-note">
+      <section className="response-balance">
+        <h2>Balance de respuestas</h2>
         {answered ? (
           <>
-            Acertaste{" "}
-            <strong>
-              {correct} de {answered}
-            </strong>{" "}
-            ({percent(correct, answered)} %). Errores: {answered - correct}.
+            <p>
+              <strong>{percent(correct, answered)} %</strong> de aciertos en{" "}
+              {answered} {answered === 1 ? "respuesta" : "respuestas"}
+            </p>
+            <div className="balance-strip" aria-hidden="true">
+              <span style={{ width: `${(100 * correct) / answered}%` }} />
+            </div>
+            <ul className="balance-key">
+              <li>
+                Aciertos: <b>{correct}</b>
+              </li>
+              <li>
+                Errores: <b>{answered - correct}</b>
+              </li>
+            </ul>
           </>
         ) : (
-          "Aún no hay respuestas."
-        )}{" "}
+          <p>Aún no hay respuestas para este banco.</p>
+        )}
+      </section>
+      <p className="results-note">
         Rondas completas: {completed.length} de {rounds.length}. En curso:{" "}
         {rounds.length - completed.length}.
       </p>
