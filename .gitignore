@@ -7,5 +7,7 @@ evaluacion/
 CA Cert/
 .opencode/
 *.log
+*.tsbuildinfo
+next-env.d.ts
 
 .vercel

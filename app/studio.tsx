@@ -1,0 +1,326 @@
+"use client";
+import { useRef, useState } from "react";
+import { Icon, Login, Sidebar } from "./chrome";
+import { Progress, Reader, RoundList } from "./practice";
+import {
+  api,
+  type Bank,
+  type Dashboard,
+  type Round,
+  type Section,
+  type User,
+} from "./model";
+
+const empty: Dashboard = { banks: [], rounds: [] };
+export default function Studio({
+  user,
+  initial,
+}: {
+  user: User | null;
+  initial: Dashboard | null;
+}) {
+  const [data, setData] = useState(initial ?? empty),
+    [section, setSection] = useState<Section>("Panel");
+  const [round, setRound] = useState<Round | null>(null),
+    [busy, setBusy] = useState(false);
+  const [error, setError] = useState(""),
+    [notice, setNotice] = useState("");
+  const first = initial?.banks[0];
+  const [bank, setBank] = useState(first?.id ?? 0),
+    [count, setCount] = useState(String(Math.min(70, first?.quantity ?? 70)));
+  const active = data.banks.find((b) => b.id === bank);
+  const lock = useRef(false),
+    requestId = useRef<string | null>(null);
+  async function perform(work: () => Promise<void>) {
+    if (lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      await work();
+    } catch (e) {
+      setError(
+        e instanceof Error
+          ? e.message
+          : "No hay conexión. Vuelve a intentarlo.",
+      );
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
+  function pick(b: Bank) {
+    setBank(b.id);
+    setCount(String(Math.min(70, b.quantity)));
+    requestId.current = null;
+  }
+  async function navigate(s: Section) {
+    if (round) setData(await api("dashboard"));
+    setRound(null);
+    setSection(s);
+    window.scrollTo(0, 0);
+  }
+  async function open(id: number) {
+    setRound(await api("round", { id }));
+    window.scrollTo(0, 0);
+  }
+  const openSaved = (id: number) => void perform(() => open(id));
+  const alert = error ? (
+    <p className="message bad" role="alert">
+      {error}
+    </p>
+  ) : notice ? (
+    <p className="message good" role="status">
+      {notice}
+    </p>
+  ) : null;
+  if (!user) return <Login perform={perform} busy={busy} alert={alert} />;
+  return (
+    <div className="app-shell">
+      <Sidebar
+        user={user}
+        busy={busy}
+        section={round ? null : section}
+        navigate={(s) => void perform(() => navigate(s))}
+        logout={() =>
+          void perform(async () => {
+            await api("logout");
+            location.replace("/");
+          })
+        }
+      />
+      <main className="desk" aria-busy={busy}>
+        <div className="desk-inner">
+          {alert}
+          {round ? (
+            <Reader
+              key={round.id}
+              round={round}
+              update={setRound}
+              busy={busy}
+              perform={perform}
+              admin={user.role === "admin"}
+              exit={(s) => void perform(() => navigate(s))}
+            />
+          ) : (
+            <div key={section} className="page-in">
+              <header className="page-heading">
+                <span className="context">
+                  <Icon name="bookmark" /> Fin de carrera
+                </span>
+                <h1>
+                  {section === "Panel"
+                    ? "Mi estudio"
+                    : section === "Bancos"
+                      ? "Mis bancos"
+                      : "Historial de rondas"}
+                </h1>
+                <p>
+                  {section === "Panel"
+                    ? "Elige qué practicar hoy."
+                    : section === "Bancos"
+                      ? "Tus cuestionarios, listos para una nueva ronda."
+                      : "Continúa una ronda pendiente o repasa sus respuestas."}
+                </p>
+              </header>
+              {section === "Panel" ? (
+                <>
+                  <div className="workbench">
+                    <section className="launcher">
+                      <div className="launcher-top">
+                        <Icon name="clone" />
+                        <span>Simulador</span>
+                      </div>
+                      <h2>Nueva ronda</h2>
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          void perform(async () => {
+                            requestId.current ??= crypto.randomUUID();
+                            const { id } = await api("start", {
+                              bank,
+                              count: Number(count),
+                              requestId: requestId.current,
+                            });
+                            await open(id);
+                            requestId.current = null;
+                          });
+                        }}
+                      >
+                        <label>
+                          Banco de preguntas
+                          <select
+                            value={bank}
+                            disabled={!data.banks.length}
+                            onChange={(e) => {
+                              const b = data.banks.find(
+                                (b) => b.id === Number(e.target.value),
+                              );
+                              if (b) pick(b);
+                            }}
+                          >
+                            {!active && (
+                              <option value={0}>Sube tu primer TXT</option>
+                            )}
+                            {data.banks.map((b) => (
+                              <option key={b.id} value={b.id}>
+                                {b.title}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <div className="count-row">
+                          <label>
+                            Preguntas por ronda
+                            <input
+                              type="number"
+                              required
+                              min={1}
+                              max={active?.quantity ?? 1}
+                              value={count}
+                              onChange={(e) => {
+                                setCount(e.target.value);
+                                requestId.current = null;
+                              }}
+                            />
+                          </label>
+                          <small>
+                            {active?.quantity ?? 0} disponibles
+                            <br />
+                            Sin repetir
+                          </small>
+                        </div>
+                        <button className="light" disabled={busy || !active}>
+                          Comenzar ronda <Icon name="play" />
+                        </button>
+                      </form>
+                    </section>
+                    <Progress data={data} />
+                  </div>
+                  <section className="recent">
+                    <div className="section-title">
+                      <h2>Rondas recientes</h2>
+                      <button
+                        className="text-button"
+                        onClick={() =>
+                          void perform(() => navigate("Historial"))
+                        }
+                      >
+                        Ver historial <Icon name="angle-right" />
+                      </button>
+                    </div>
+                    <RoundList
+                      rows={data.rounds.slice(0, 4)}
+                      busy={busy}
+                      open={openSaved}
+                    />
+                  </section>
+                </>
+              ) : section === "Historial" ? (
+                <RoundList rows={data.rounds} busy={busy} open={openSaved} />
+              ) : (
+                <>
+                  <div className="books">
+                    {data.banks.map((b) => (
+                      <article key={b.id} className="bank">
+                        <Icon name="book" />
+                        <small>{b.quantity} preguntas</small>
+                        <h2>{b.title}</h2>
+                        <button
+                          className="secondary"
+                          disabled={busy}
+                          onClick={() => {
+                            pick(b);
+                            void perform(() => navigate("Panel"));
+                          }}
+                        >
+                          Practicar <Icon name="angle-right" />
+                        </button>
+                      </article>
+                    ))}
+                  </div>
+                  {user.role === "admin" && (
+                    <section className="importer">
+                      <div>
+                        <span className="signet">
+                          <Icon name="file-import" />
+                        </span>
+                        <h2>Importar un TXT</h2>
+                        <p>
+                          Guarda el archivo una vez y úsalo en todas tus rondas.
+                        </p>
+                      </div>
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const form = e.currentTarget,
+                            fields = new FormData(form);
+                          void perform(async () => {
+                            const file = fields.get("file");
+                            if (
+                              !(file instanceof File) ||
+                              !/\.txt$/i.test(file.name) ||
+                              file.size > 2000000
+                            )
+                              throw Error("Selecciona un TXT de hasta 2 MB.");
+                            const { id } = await api("upload", {
+                              title:
+                                fields.get("title") ||
+                                file.name.replace(/\.txt$/i, ""),
+                              text: await file.text(),
+                            });
+                            const next = await api("dashboard");
+                            setData(next);
+                            const saved = next.banks.find((b) => b.id === id);
+                            if (saved) pick(saved);
+                            form.reset();
+                            setNotice("Banco guardado y listo para practicar.");
+                          });
+                        }}
+                      >
+                        <label>
+                          Nombre del banco (opcional)
+                          <input
+                            name="title"
+                            maxLength={180}
+                            placeholder="Nombre del archivo"
+                          />
+                        </label>
+                        <label>
+                          Archivo TXT
+                          <input
+                            type="file"
+                            name="file"
+                            accept=".txt,text/plain"
+                            required
+                          />
+                        </label>
+                        <details>
+                          <summary>Formato del cuestionario</summary>
+                          <pre>
+                            {
+                              "¿Cuánto es 2 + 2?\nA. 2\nB. 3\nC. 4\nD. 5\nANSWER: C\nJUSTIFICACIÓN: Dos pares suman cuatro."
+                            }
+                          </pre>
+                          <small>
+                            La justificación es opcional. También se admite
+                            ANSWER c).
+                          </small>
+                        </details>
+                        <button className="primary" disabled={busy}>
+                          <Icon name="upload" />
+                          Guardar banco
+                        </button>
+                      </form>
+                    </section>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}
