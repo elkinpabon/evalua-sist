@@ -3,6 +3,7 @@ import { newRound, saveBank } from '../../../lib/banks.mjs';
 import { dashboard,getRound,respond } from '../../../lib/rounds.mjs';
 import { InputError } from '../../../lib/parser.mjs';
 import { rows } from '../../../lib/db.mjs';
+import { isEmblem } from '../../emblems';
 
 const fail=(error,status)=>Response.json({error},{status});
 export async function POST(req,{params}) {
@@ -18,6 +19,13 @@ export async function POST(req,{params}) {
     if (!user) return fail('Inicia sesión para continuar.',401);
     let data;
     switch(action) {
+      case 'profile': {
+        const name = typeof body.displayName === 'string' ? body.displayName.trim() : '';
+        if (!name || name.length > 64 || !isEmblem(body.avatar)) throw new InputError('Revisa el nombre (1–64 caracteres) y selecciona un avatar.');
+        await rows('UPDATE users SET display_name=?, avatar=? WHERE id=?',[name,body.avatar,user.id]);
+        data={displayName:name,avatar:body.avatar};
+        break;
+      }
       case 'logout': await logout(); data={ok:true}; break;
       case 'dashboard': data=await dashboard(user.id); break;
       case 'upload':

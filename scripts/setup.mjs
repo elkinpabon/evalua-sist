@@ -4,7 +4,10 @@ import { db, rows } from '../lib/db.mjs';
 import { saveBank } from '../lib/banks.mjs';
 
 try {
-  for (const sql of (await readFile(new URL('./001.sql',import.meta.url),'utf8')).split(';').filter(s=>s.trim())) await db().query(sql);
+  for (const file of ['001.sql','002.sql']) {
+    const migration = await readFile(new URL(file,import.meta.url),'utf8');
+    for (const sql of migration.split(';').filter(s=>s.trim())) await db().query(sql);
+  }
   const name = process.env.ADMIN_USER;
   let [admin] = await rows('SELECT id,role FROM users WHERE username=?',[name]);
   if (!admin) {

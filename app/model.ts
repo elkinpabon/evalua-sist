@@ -1,6 +1,14 @@
-export type User = { id: number; username: string; role: "admin" | "student" };
+import type { Emblem } from "./emblems";
+export type User = {
+  id: number;
+  username: string;
+  role: "admin" | "student";
+  displayName: string;
+  avatar: Emblem;
+};
 export type Bank = { id: number; title: string; quantity: number };
 export type SessionRow = {
+  bank_id: number;
   id: number;
   title: string;
   started_at: string;
@@ -24,10 +32,11 @@ export type Round = {
   finished_at: string | null;
   items: Question[];
 };
-export type Section = "Panel" | "Bancos" | "Historial";
+export type Section = "Panel" | "Bancos" | "Historial" | "Avances" | "Perfil";
 export type Perform = (work: () => Promise<void>) => Promise<void>;
 
 type Replies = {
+  profile: Pick<User, "displayName" | "avatar">;
   login: { ok: true };
   logout: { ok: true };
   start: { id: number };

@@ -125,9 +125,13 @@ export function Reader({
     ),
   );
   const [selected, setSelected] = useState<number | null>(null);
+  const [expandCase] = useState(() => typeof window !== "undefined" && window.matchMedia("(min-width: 981px)").matches);
   const q = round.items[index],
     done = q.chosen !== null;
   const answered = round.items.filter((q) => q.chosen !== null).length;
+  const context = /^\s*\[(Caso de estudio[\s\S]*?)\]\s*(\S[\s\S]*)$/i.exec(
+    q.stem,
+  );
   const letter = (i: number) => String.fromCharCode(65 + i);
   function flip(i: number) {
     setIndex(i);
@@ -135,143 +139,167 @@ export function Reader({
     window.scrollTo(0, 0);
   }
   return (
-    <article className="reader">
-      <button
-        className="text-button"
-        disabled={busy}
-        onClick={() => exit("Panel")}
-      >
-        <Icon name="arrow-left" /> Volver al panel
-      </button>
-      <p className="reader-title">
-        {round.title} / Ronda {round.id}
-      </p>
-      {round.finished_at && (
-        <p className="message good">
-          Ronda completada:{" "}
-          {round.items.filter((i) => i.answer === i.chosen).length} aciertos de{" "}
-          {round.items.length}.
-        </p>
-      )}
-      <div className="question-header">
-        <h1>Pregunta {index + 1}</h1>
-        <span>de {round.items.length}</span>
-      </div>
-      <progress
-        aria-label="Preguntas contestadas"
-        max={round.items.length}
-        value={answered}
-      />
-      <section className="question-body" key={q.position}>
-        <p className="stem">{q.stem}</p>
-        <div className="options" role="group" aria-label="Opciones">
-          {q.choices.map((value, i) => {
-            const correct = done && q.answer === i,
-              wrong = done && q.chosen === i && !correct;
-            return (
-              <button
-                key={i}
-                disabled={busy || done}
-                aria-pressed={(q.chosen ?? selected) === i}
-                className={`option ${correct ? "right" : wrong ? "wrong" : !done && selected === i ? "selected" : ""}`}
-                onClick={() => setSelected(i)}
-              >
-                <b>{letter(i)}</b>
-                <span>{value}</span>
-                {(correct || wrong) && (
-                  <Icon name={correct ? "check" : "times"} />
-                )}
-              </button>
-            );
-          })}
-        </div>
-        {!done ? (
-          <button
-            className="primary"
-            disabled={selected === null || busy}
-            onClick={() =>
-              perform(async () => {
-                update(
-                  await api("answer", {
-                    id: round.id,
-                    position: q.position,
-                    choice: selected,
-                  }),
-                );
-              })
-            }
-          >
-            Comprobar respuesta <Icon name="check" />
-          </button>
-        ) : (
-          <aside className="feedback" aria-live="polite">
-            <h3>
-              {q.chosen === q.answer
-                ? "Respuesta correcta"
-                : `La respuesta correcta es ${letter(q.answer!)}`}
-            </h3>
-            <p>
-              {q.reason ||
-                "El TXT incluye la clave, pero no una justificación para esta pregunta."}
-            </p>
-            {!q.reason && admin && (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  const reason = new FormData(e.currentTarget).get("reason");
-                  void perform(async () =>
-                    update(
-                      await api("reason", {
-                        id: round.id,
-                        position: q.position,
-                        reason,
-                      }),
-                    ),
-                  );
-                }}
-              >
-                <label>
-                  Añadir justificación
-                  <textarea name="reason" maxLength={4000} required />
-                </label>
-                <button className="secondary" disabled={busy}>
-                  Guardar explicación
-                </button>
-              </form>
-            )}
-          </aside>
+    <div className="reading-layout">
+      <aside className="round-guide">
+        <span className="context">
+          <Icon name="book" /> Cuaderno de ronda
+        </span>
+        <h2>Ronda {round.id}</h2>
+        <p>{round.title}</p>
+        <dl>
+          <div>
+            <dt>Respondidas</dt>
+            <dd>
+              {answered} / {round.items.length}
+            </dd>
+          </div>
+          <div>
+            <dt>Pendientes</dt>
+            <dd>{round.items.length - answered}</dd>
+          </div>
+        </dl>
+        {context && (
+          <details key={q.position} open={expandCase} className="case-note">
+            <summary>Contexto del caso</summary>
+            <p>{context[1]}</p>
+          </details>
         )}
-      </section>
-      <div className="pager">
+      </aside>
+      <article className="reader">
         <button
-          className="secondary"
-          disabled={busy || !index}
-          onClick={() => flip(index - 1)}
+          className="text-button"
+          disabled={busy}
+          onClick={() => exit("Panel")}
         >
-          <Icon name="angle-left" />
-          Anterior
+          <Icon name="arrow-left" /> Volver al panel
         </button>
-        {index + 1 < round.items.length ? (
-          <button
-            className="primary"
-            disabled={busy || !done}
-            onClick={() => flip(index + 1)}
-          >
-            Siguiente
-            <Icon name="angle-right" />
-          </button>
-        ) : (
-          done && (
+        {round.finished_at && (
+          <p className="message good">
+            Ronda completada:{" "}
+            {round.items.filter((i) => i.answer === i.chosen).length} aciertos
+            de {round.items.length}.
+          </p>
+        )}
+        <div className="question-header">
+          <h1>Pregunta {index + 1}</h1>
+          <span>de {round.items.length}</span>
+        </div>
+        <progress
+          aria-label="Preguntas contestadas"
+          max={round.items.length}
+          value={answered}
+        />
+        <section className="question-body" key={q.position}>
+          <p className="stem">{context ? context[2] : q.stem}</p>
+          <div className="options" role="group" aria-label="Opciones">
+            {q.choices.map((value, i) => {
+              const correct = done && q.answer === i,
+                wrong = done && q.chosen === i && !correct;
+              return (
+                <button
+                  key={i}
+                  disabled={busy || done}
+                  aria-pressed={(q.chosen ?? selected) === i}
+                  className={`option ${correct ? "right" : wrong ? "wrong" : !done && selected === i ? "selected" : ""}`}
+                  onClick={() => setSelected(i)}
+                >
+                  <b>{letter(i)}</b>
+                  <span>{value}</span>
+                  {(correct || wrong) && (
+                    <Icon name={correct ? "check" : "times"} />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          {!done ? (
             <button
               className="primary"
-              disabled={busy}
-              onClick={() => exit("Historial")}
+              disabled={selected === null || busy}
+              onClick={() =>
+                perform(async () => {
+                  update(
+                    await api("answer", {
+                      id: round.id,
+                      position: q.position,
+                      choice: selected,
+                    }),
+                  );
+                })
+              }
             >
-              Ver historial
+              Comprobar respuesta <Icon name="check" />
             </button>
-          )
-        )}
-      </div>
-    </article>
+          ) : (
+            <aside className="feedback" aria-live="polite">
+              <h3>
+                {q.chosen === q.answer
+                  ? "Respuesta correcta"
+                  : `La respuesta correcta es ${letter(q.answer!)}`}
+              </h3>
+              <p>
+                {q.reason ||
+                  "El TXT incluye la clave, pero no una justificación para esta pregunta."}
+              </p>
+              {!q.reason && admin && (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const reason = new FormData(e.currentTarget).get("reason");
+                    void perform(async () =>
+                      update(
+                        await api("reason", {
+                          id: round.id,
+                          position: q.position,
+                          reason,
+                        }),
+                      ),
+                    );
+                  }}
+                >
+                  <label>
+                    Añadir justificación
+                    <textarea name="reason" maxLength={4000} required />
+                  </label>
+                  <button className="secondary" disabled={busy}>
+                    Guardar explicación
+                  </button>
+                </form>
+              )}
+            </aside>
+          )}
+        </section>
+        <div className="pager">
+          <button
+            className="secondary"
+            disabled={busy || !index}
+            onClick={() => flip(index - 1)}
+          >
+            <Icon name="angle-left" />
+            Anterior
+          </button>
+          {index + 1 < round.items.length ? (
+            <button
+              className="primary"
+              disabled={busy || !done}
+              onClick={() => flip(index + 1)}
+            >
+              Siguiente
+              <Icon name="angle-right" />
+            </button>
+          ) : (
+            done && (
+              <button
+                className="primary"
+                disabled={busy}
+                onClick={() => exit("Historial")}
+              >
+                Ver historial
+              </button>
+            )
+          )}
+        </div>
+      </article>
+    </div>
   );
 }

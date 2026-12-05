@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
-import "@fontsource-variable/manrope";
+import "@fontsource-variable/dm-sans";
 import "primeicons/primeicons.css";
 import "./style.css";
+import "./study.css";
 export const metadata = {
   title: "EducaSist | Cuaderno de práctica",
   description: "Tu banco de preguntas y simulador de fin de carrera.",

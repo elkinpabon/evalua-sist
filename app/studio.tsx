@@ -2,6 +2,8 @@
 import { useRef, useState } from "react";
 import { Icon, Login, Sidebar } from "./chrome";
 import { Progress, Reader, RoundList } from "./practice";
+import { Analytics } from "./analytics";
+import { Profile } from "./profile";
 import {
   api,
   type Bank,
@@ -13,12 +15,13 @@ import {
 
 const empty: Dashboard = { banks: [], rounds: [] };
 export default function Studio({
-  user,
+  user: initialUser,
   initial,
 }: {
   user: User | null;
   initial: Dashboard | null;
 }) {
+  const [user, setUser] = useState(initialUser);
   const [data, setData] = useState(initial ?? empty),
     [section, setSection] = useState<Section>("Panel");
   const [round, setRound] = useState<Round | null>(null),
@@ -114,14 +117,22 @@ export default function Studio({
                     ? "Mi estudio"
                     : section === "Bancos"
                       ? "Mis bancos"
-                      : "Historial de rondas"}
+                      : section === "Avances"
+                        ? "Dashboard de avances"
+                        : section === "Perfil"
+                          ? "Mi perfil"
+                          : "Historial de rondas"}
                 </h1>
                 <p>
                   {section === "Panel"
                     ? "Elige qué practicar hoy."
                     : section === "Bancos"
                       ? "Tus cuestionarios, listos para una nueva ronda."
-                      : "Continúa una ronda pendiente o repasa sus respuestas."}
+                      : section === "Avances"
+                        ? "Consulta tu precisión, tus resultados y cuánto te queda por responder."
+                        : section === "Perfil"
+                          ? "Personaliza cómo apareces en EducaSist."
+                          : "Continúa una ronda pendiente o repasa sus respuestas."}
                 </p>
               </header>
               {section === "Panel" ? (
@@ -217,6 +228,18 @@ export default function Studio({
                     />
                   </section>
                 </>
+              ) : section === "Perfil" ? (
+                <Profile
+                  user={user}
+                  busy={busy}
+                  perform={perform}
+                  saved={(profile) => {
+                    setUser({ ...user, ...profile });
+                    setNotice("Perfil guardado.");
+                  }}
+                />
+              ) : section === "Avances" ? (
+                <Analytics data={data} open={openSaved} busy={busy} />
               ) : section === "Historial" ? (
                 <RoundList rows={data.rounds} busy={busy} open={openSaved} />
               ) : (

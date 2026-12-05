@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 import { api, type Perform, type Section, type User } from "./model";
 import Atlas from "./atlas";
+import { Avatar } from "./profile";
 
 export function Icon({ name }: { name: string }) {
   return <i aria-hidden="true" className={`pi pi-${name}`} />;
@@ -20,8 +21,10 @@ export function Brand() {
 }
 const sections: { label: Section; icon: string }[] = [
   { label: "Panel", icon: "th-large" },
+  { label: "Avances", icon: "chart-bar" },
   { label: "Bancos", icon: "objects-column" },
   { label: "Historial", icon: "history" },
+  { label: "Perfil", icon: "user-edit" },
 ];
 export function Sidebar({
   user,
@@ -53,11 +56,9 @@ export function Sidebar({
         ))}
       </nav>
       <div className="profile">
-        <span className="avatar">
-          {user.username.slice(0, 2).toUpperCase()}
-        </span>
+        <Avatar id={user.avatar} />
         <div>
-          <strong>{user.username}</strong>
+          <strong>{user.displayName}</strong>
           <small>
             {user.role === "admin" ? "Administrador" : "Estudiante"}
           </small>

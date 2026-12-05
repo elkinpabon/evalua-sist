@@ -17,7 +17,7 @@ body {
   background: var(--paper);
   color: var(--ink);
   font:
-    16px/1.55 "Manrope Variable",
+    16px/1.55 "DM Sans Variable",
     sans-serif;
   overflow-wrap: anywhere;
 }
@@ -37,12 +37,12 @@ h3 {
   text-wrap: balance;
 }
 h1 {
-  font-size: clamp(2.5rem, 5vw, 4.1rem);
+  font-size: clamp(1.65rem, 2.8vw, 2.35rem);
   letter-spacing: -0.067em;
   font-weight: 730;
 }
 h2 {
-  font-size: clamp(1.45rem, 2.2vw, 2rem);
+  font-size: clamp(1.18rem, 1.6vw, 1.48rem);
   letter-spacing: -0.048em;
   font-weight: 720;
 }
@@ -215,7 +215,7 @@ form > button {
 }
 .jacket h1 {
   margin: 1.35rem 0;
-  font-size: clamp(3.4rem, 6vw, 6.8rem);
+  font-size: clamp(2.7rem, 4.2vw, 4.25rem);
   line-height: 1;
   font-weight: 580;
 }
@@ -271,7 +271,7 @@ form > button {
   color: var(--berry);
 }
 .login-form h2 {
-  font-size: clamp(2rem, 3.8vw, 3.4rem);
+  font-size: clamp(1.7rem, 2.6vw, 2.35rem);
   margin: 1.2rem 0 0.6rem;
 }
 .login-form p,
@@ -374,6 +374,7 @@ form > button {
   padding: 0;
 }
 .desk {
+  background: url("/ondas.svg") right top / 100% 200px no-repeat;
   padding: clamp(1.6rem, 4.6vw, 4.3rem);
   min-width: 0;
 }
@@ -430,7 +431,7 @@ form > button {
   right: -51px;
 }
 .launcher h2 {
-  font-size: clamp(2rem, 3.6vw, 3.65rem);
+  font-size: clamp(1.6rem, 2.3vw, 2.25rem);
   margin: 0.5rem 0 1.55rem;
 }
 .launcher-top {
@@ -469,7 +470,7 @@ form > button {
   line-height: 1;
 }
 .accuracy strong {
-  font-size: clamp(3.4rem, 6vw, 6rem);
+  font-size: clamp(2.5rem, 4vw, 3.8rem);
   font-weight: 590;
   letter-spacing: -0.09em;
 }
@@ -615,8 +616,12 @@ pre {
   padding: 1rem;
 }
 .reader {
-  max-width: 800px;
-  margin: auto;
+  min-width: 0;
+  align-self: start;
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 15px;
+  padding: clamp(1rem, 2.4vw, 2rem);
 }
 .reader > .text-button {
   padding-inline: 0;
@@ -659,7 +664,7 @@ progress::-moz-progress-bar {
   white-space: pre-line;
 }
 .stem {
-  font-size: clamp(1.06rem, 1.65vw, 1.26rem);
+  font-size: clamp(1rem, 1.2vw, 1.1rem);
   line-height: 1.65;
 }
 .options {
@@ -802,7 +807,7 @@ progress::-moz-progress-bar {
     left: 0;
     right: 0;
     z-index: 5;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 0;
     background: #41132a;
     padding: 0.25rem 0.5rem max(0.25rem, env(safe-area-inset-bottom));
@@ -865,7 +870,7 @@ progress::-moz-progress-bar {
     margin: 1.1rem 0 0;
   }
   .jacket h1 {
-    font-size: clamp(2.6rem, 9vw, 4rem);
+    font-size: clamp(2.1rem, 7vw, 3rem);
     margin: 0.5rem 0;
   }
   .jacket-foot {
@@ -915,6 +920,6 @@ progress::-moz-progress-bar {
     align-items: center;
   }
   .question-header h1 {
-    font-size: 2.4rem;
+    font-size: 1.65rem;
   }
 }
