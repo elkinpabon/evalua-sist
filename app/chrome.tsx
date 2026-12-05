@@ -125,10 +125,11 @@ export function Login({
               Usuario
               <input name="name" autoComplete="username" required />
             </label>
-            <label>
-              Contraseña
+            <div className="field">
+              <label htmlFor="password">Contraseña</label>
               <span className="password-field">
                 <input
+                  id="password"
                   name="password"
                   type={visible ? "text" : "password"}
                   autoComplete="current-password"
@@ -145,7 +146,7 @@ export function Login({
                   <Icon name={visible ? "eye-slash" : "eye"} />
                 </button>
               </span>
-            </label>
+            </div>
             {alert}
             <button className="primary" disabled={busy}>
               {busy ? "Entrando…" : "Entrar"}

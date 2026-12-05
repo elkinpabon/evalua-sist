@@ -123,6 +123,7 @@ summary:focus-visible {
   flex-shrink: 0;
 }
 form,
+.field,
 label {
   display: grid;
   gap: 0.45rem;
@@ -228,6 +229,19 @@ form > button {
 .atlas canvas {
   position: absolute;
   inset: 0;
+}
+.atlas:not(:has(canvas))::before {
+  content: "";
+  position: absolute;
+  width: 46%;
+  aspect-ratio: 3 / 4;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(12deg);
+  border-radius: 4px;
+  background: linear-gradient(#8a3855, #8a3855) 73% 0 / 12% 18% no-repeat,
+    repeating-linear-gradient(to bottom, #c6959c 0 3px, transparent 3px 15px) center / 65% 42% no-repeat #ffeddf;
+  box-shadow: -7px 5px #e8a8b4, -14px 10px #bb627e, -21px 15px #923651;
 }
 .jacket-foot {
   display: flex;
