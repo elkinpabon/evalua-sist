@@ -217,17 +217,6 @@ export function Reader({
             {sound.enabled ? "Sonido activo" : "Sin sonido"}
           </button>
         </div>
-        <label className="practice-mode">
-          Modo de práctica
-          <select
-            value={quick ? "quick" : "manual"}
-            disabled={busy}
-            onChange={(e) => changeMode(e.target.value === "quick")}
-          >
-            <option value="manual">Manual · confirmar respuesta</option>
-            <option value="quick">Rápido · avanzar en 3 segundos</option>
-          </select>
-        </label>
         {round.finished_at && (
           <p className="message good">
             Ronda completada:{" "}
@@ -238,6 +227,18 @@ export function Reader({
         <div className="question-header">
           <h1>Pregunta {index + 1}</h1>
           <span>de {round.items.length}</span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={quick}
+            className="mode-toggle"
+            title="Modo rápido: corrige al tocar y avanza en 3 segundos"
+            onClick={() => changeMode(!quick)}
+            disabled={busy}
+          >
+            <span className="mode-track" aria-hidden="true" />
+            Modo rápido
+          </button>
         </div>
         <progress
           aria-label="Preguntas contestadas"
