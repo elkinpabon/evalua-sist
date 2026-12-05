@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+
 import { Icon } from "./chrome";
 import { questionText } from "../lib/question-text.mjs";
 import { QuestionCopy, InlineText } from "./question-copy";
@@ -12,6 +13,8 @@ import {
   type Round,
   type SessionRow,
 } from "./model";
+
+const ADVANCE_SECONDS = 3;
 
 export function RoundList({
   rows,
@@ -136,6 +139,7 @@ export function Reader({
     }
   });
   const [autoNext, setAutoNext] = useState<number | null>(null);
+  const [secondsLeft, setSecondsLeft] = useState(ADVANCE_SECONDS);
   const q = round.items[index],
     done = q.chosen !== null;
   const answered = round.items.filter((q) => q.chosen !== null).length;
@@ -149,7 +153,20 @@ export function Reader({
   }, []);
   useEffect(() => {
     if (autoNext === null) return;
-    const timer = window.setTimeout(() => flip(autoNext), 3000);
+    const nextIndex = autoNext;
+    const deadline = performance.now() + ADVANCE_SECONDS * 1000;
+    let timer: number;
+    function tick() {
+      const remaining = deadline - performance.now();
+      if (remaining <= 0) {
+        flip(nextIndex);
+        return;
+      }
+      const seconds = Math.ceil(remaining / 1000);
+      setSecondsLeft(seconds);
+      timer = window.setTimeout(tick, remaining - (seconds - 1) * 1000);
+    }
+    tick();
     return () => window.clearTimeout(timer);
   }, [autoNext, flip]);
   function changeMode(nextQuick: boolean) {
@@ -172,7 +189,10 @@ export function Reader({
       const item = graded.items[index];
       if (item.chosen !== null) {
         sound.play(item.answer === item.chosen);
-        if (quick && index + 1 < graded.items.length) setAutoNext(index + 1);
+        if (quick && index + 1 < graded.items.length) {
+          setSecondsLeft(ADVANCE_SECONDS);
+          setAutoNext(index + 1);
+        }
       }
     });
   }
@@ -299,9 +319,6 @@ export function Reader({
                   }
                 />
               </p>
-              {autoNext !== null && (
-                <p className="next-hint">Siguiente pregunta en 3 segundos.</p>
-              )}
               {!q.reason && admin && (
                 <form
                   onFocus={() => setAutoNext(null)}
@@ -332,6 +349,11 @@ export function Reader({
           )}
         </section>
         <div className="pager">
+          {autoNext !== null && (
+            <div className="next-countdown" role="timer" aria-label="Tiempo hasta la siguiente pregunta">
+              <Icon name="clock" /> Siguiente pregunta en <strong>{secondsLeft} s</strong>
+            </div>
+          )}
           <button
             className="secondary"
             disabled={busy || !index}

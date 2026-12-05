@@ -434,7 +434,25 @@
   .mode-track { transition: background-color .18s ease; }
   .mode-track::before { transition: transform .18s ease; }
 }
-.next-hint {
-  font-size: 0.88rem;
-  color: var(--muted);
+.next-countdown {
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1rem;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  pointer-events: none;
+  background: var(--wine);
+  color: white;
+  border-radius: 8px;
+  padding: .55rem .85rem;
+  font-size: .88rem;
+}
+.next-countdown strong {
+  font-variant-numeric: tabular-nums;
+  min-width: 2ch;
+}
+@media (max-width:720px) {
+  .next-countdown { bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
 }
