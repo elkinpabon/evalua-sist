@@ -1,5 +1,8 @@
 import { useState } from "react";
 import { Icon } from "./chrome";
+import { questionText } from "../lib/question-text.mjs";
+import { QuestionCopy, InlineText } from "./question-copy";
+import { useAnswerSound } from "./answer-sound";
 import {
   api,
   dateLabel,
@@ -125,13 +128,16 @@ export function Reader({
     ),
   );
   const [selected, setSelected] = useState<number | null>(null);
-  const [expandCase] = useState(() => typeof window !== "undefined" && window.matchMedia("(min-width: 981px)").matches);
+  const [expandCase] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(min-width: 981px)").matches,
+  );
   const q = round.items[index],
     done = q.chosen !== null;
   const answered = round.items.filter((q) => q.chosen !== null).length;
-  const context = /^\s*\[(Caso de estudio[\s\S]*?)\]\s*(\S[\s\S]*)$/i.exec(
-    q.stem,
-  );
+  const { context, prompt } = questionText(q.stem);
+  const sound = useAnswerSound();
   const letter = (i: number) => String.fromCharCode(65 + i);
   function flip(i: number) {
     setIndex(i);
@@ -161,18 +167,32 @@ export function Reader({
         {context && (
           <details key={q.position} open={expandCase} className="case-note">
             <summary>Contexto del caso</summary>
-            <p>{context[1]}</p>
+            <p>
+              <InlineText text={context} />
+            </p>
           </details>
         )}
       </aside>
       <article className="reader">
-        <button
-          className="text-button"
-          disabled={busy}
-          onClick={() => exit("Panel")}
-        >
-          <Icon name="arrow-left" /> Volver al panel
-        </button>
+        <div className="reader-tools">
+          <button
+            className="text-button"
+            disabled={busy}
+            onClick={() => exit("Panel")}
+          >
+            <Icon name="arrow-left" /> Volver al panel
+          </button>
+          <button
+            className="sound-button"
+            aria-label="Sonido de respuestas"
+            aria-pressed={sound.enabled}
+            onClick={sound.toggle}
+            disabled={busy}
+          >
+            <Icon name={sound.enabled ? "volume-up" : "volume-off"} />
+            {sound.enabled ? "Sonido activo" : "Sin sonido"}
+          </button>
+        </div>
         {round.finished_at && (
           <p className="message good">
             Ronda completada:{" "}
@@ -190,7 +210,7 @@ export function Reader({
           value={answered}
         />
         <section className="question-body" key={q.position}>
-          <p className="stem">{context ? context[2] : q.stem}</p>
+          <QuestionCopy text={prompt} />
           <div className="options" role="group" aria-label="Opciones">
             {q.choices.map((value, i) => {
               const correct = done && q.answer === i,
@@ -204,7 +224,9 @@ export function Reader({
                   onClick={() => setSelected(i)}
                 >
                   <b>{letter(i)}</b>
-                  <span>{value}</span>
+                  <span>
+                    <InlineText text={value} />
+                  </span>
                   {(correct || wrong) && (
                     <Icon name={correct ? "check" : "times"} />
                   )}
@@ -218,13 +240,16 @@ export function Reader({
               disabled={selected === null || busy}
               onClick={() =>
                 perform(async () => {
-                  update(
-                    await api("answer", {
-                      id: round.id,
-                      position: q.position,
-                      choice: selected,
-                    }),
-                  );
+                  sound.prepare();
+                  const graded = await api("answer", {
+                    id: round.id,
+                    position: q.position,
+                    choice: selected,
+                  });
+                  update(graded);
+                  const item = graded.items[index];
+                  if (item.chosen !== null)
+                    sound.play(item.answer === item.chosen);
                 })
               }
             >
@@ -238,8 +263,12 @@ export function Reader({
                   : `La respuesta correcta es ${letter(q.answer!)}`}
               </h3>
               <p>
-                {q.reason ||
-                  "El TXT incluye la clave, pero no una justificación para esta pregunta."}
+                <InlineText
+                  text={
+                    q.reason ||
+                    "El TXT incluye la clave, pero no una justificación para esta pregunta."
+                  }
+                />
               </p>
               {!q.reason && admin && (
                 <form

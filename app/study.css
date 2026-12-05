@@ -298,3 +298,124 @@
     gap: 0.4rem;
   }
 }
+.desk {
+  background-image: url("/ondas.svg"), url("/ondas.svg");
+  background-position:
+    right top,
+    left bottom;
+  background-size:
+    100% 195px,
+    130% 210px;
+  background-repeat: no-repeat;
+}
+.round-guide,
+.progress-panel,
+.launcher {
+  background-image: url("/ondas.svg");
+  background-repeat: no-repeat;
+  background-position: right bottom;
+  background-size: auto 110px;
+}
+.sidebar {
+  background-image: url("/ondas.svg");
+  background-repeat: no-repeat;
+  background-position: center 77%;
+  background-size: auto 230px;
+}
+.reader-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-bottom: 0.8rem;
+}
+.reader-tools .text-button {
+  padding-inline: 0;
+}
+.sound-button {
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 550;
+}
+.sound-button:hover {
+  background: var(--blush);
+}
+.prompt-copy {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.75rem 0 1rem;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+.prompt-focus {
+  color: var(--ink);
+  font-size: clamp(1.07rem, 1.4vw, 1.25rem);
+}
+.prompt-focus strong {
+  font-weight: 680;
+}
+.prompt-detail {
+  color: var(--muted);
+  font-size: 1rem;
+}
+.prompt-focus + .prompt-detail {
+  border-left: 3px solid var(--rose);
+  padding: 0.55rem 0.8rem;
+  background: #faf5f5;
+  border-radius: 0 7px 7px 0;
+}
+.reader code,
+.case-note code {
+  font:
+    0.92em/1.5 ui-monospace,
+    monospace;
+  background: #f0e6e9;
+  padding: 0.08em 0.25em;
+  border-radius: 3px;
+}
+.login-copy {
+  max-width: 34ch;
+  color: #ffddd9;
+}
+@keyframes answer-stamp {
+  from {
+    transform: scale(0.86);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes open-context {
+  from {
+    opacity: 0.45;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .option.selected b,
+  .option.right > .pi,
+  .option.wrong > .pi {
+    animation: answer-stamp 0.22s ease-out;
+  }
+  .case-note[open] > p {
+    animation: open-context 0.24s ease-out;
+  }
+  progress::-webkit-progress-value {
+    transition: width 0.32s ease-out;
+  }
+}
+@media (max-width: 720px) {
+  .login-copy {
+    font-size: 0.87rem;
+    line-height: 1.4;
+  }
+  .sound-button {
+    padding-inline: 0.4rem;
+  }
+}

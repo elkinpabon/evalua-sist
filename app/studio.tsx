@@ -110,7 +110,7 @@ export default function Studio({
             <div key={section} className="page-in">
               <header className="page-heading">
                 <span className="context">
-                  <Icon name="bookmark" /> Fin de carrera
+                  <Icon name="bookmark" /> Espacio de práctica
                 </span>
                 <h1>
                   {section === "Panel"

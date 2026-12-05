@@ -90,12 +90,12 @@ export function Login({
       <section className="jacket">
         <Brand />
         <div className="jacket-title">
-          <span className="bookmark">Fin de carrera</span>
           <h1>
-            Cuaderno
+            Practica
             <br />
-            de práctica.
+            cuando quieras.
           </h1>
+          <p className="login-copy">Sube tus cuestionarios, arma una ronda y vuelve a las preguntas que quieras repasar.</p>
         </div>
         <Atlas />
         <div className="jacket-foot">
