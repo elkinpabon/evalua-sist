@@ -343,28 +343,14 @@
   background: var(--blush);
 }
 .prompt-copy {
-  display: grid;
-  gap: 0.6rem;
   margin: 0.75rem 0 1rem;
-  line-height: 1.55;
-  white-space: pre-line;
-}
-.prompt-focus {
+  line-height: 1.65;
+  white-space: normal;
   color: var(--ink);
-  font-size: clamp(1.07rem, 1.4vw, 1.25rem);
+  font-size: clamp(1rem, 1.2vw, 1.1rem);
 }
-.prompt-focus strong {
+.prompt-copy strong {
   font-weight: 680;
-}
-.prompt-detail {
-  color: var(--muted);
-  font-size: 1rem;
-}
-.prompt-focus + .prompt-detail {
-  border-left: 3px solid var(--rose);
-  padding: 0.55rem 0.8rem;
-  background: #faf5f5;
-  border-radius: 0 7px 7px 0;
 }
 .reader code,
 .case-note code {

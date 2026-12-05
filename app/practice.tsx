@@ -128,15 +128,9 @@ export function Reader({
     ),
   );
   const [selected, setSelected] = useState<number | null>(null);
-  const [expandCase] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      window.matchMedia("(min-width: 981px)").matches,
-  );
   const q = round.items[index],
     done = q.chosen !== null;
   const answered = round.items.filter((q) => q.chosen !== null).length;
-  const { context, prompt } = questionText(q.stem);
   const sound = useAnswerSound();
   const letter = (i: number) => String.fromCharCode(65 + i);
   function flip(i: number) {
@@ -164,14 +158,6 @@ export function Reader({
             <dd>{round.items.length - answered}</dd>
           </div>
         </dl>
-        {context && (
-          <details key={q.position} open={expandCase} className="case-note">
-            <summary>Contexto del caso</summary>
-            <p>
-              <InlineText text={context} />
-            </p>
-          </details>
-        )}
       </aside>
       <article className="reader">
         <div className="reader-tools">
@@ -210,7 +196,7 @@ export function Reader({
           value={answered}
         />
         <section className="question-body" key={q.position}>
-          <QuestionCopy text={prompt} />
+          <QuestionCopy text={questionText(q.stem)} />
           <div className="options" role="group" aria-label="Opciones">
             {q.choices.map((value, i) => {
               const correct = done && q.answer === i,

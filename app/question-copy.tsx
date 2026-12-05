@@ -17,22 +17,8 @@ export function InlineText({ text }: { text: string }) {
 export function QuestionCopy({ text }: { text: string }) {
   const parts = text.split(/(¿[^¿?]+\?)/g);
   return (
-    <div className="prompt-copy">
-      {parts.map((part, i) => {
-        if (!part.trim()) return null;
-        const focus = parts.length === 1 || part.startsWith("¿");
-        return (
-          <p key={i} className={focus ? "prompt-focus" : "prompt-detail"}>
-            {focus ? (
-              <strong>
-                <InlineText text={part.trim()} />
-              </strong>
-            ) : (
-              <InlineText text={part.trim()} />
-            )}
-          </p>
-        );
-      })}
-    </div>
+    <p className="prompt-copy">
+      {parts.map((part, i) => i % 2 ? <strong key={i}>{part}</strong> : part)}
+    </p>
   );
 }
