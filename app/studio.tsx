@@ -4,6 +4,7 @@ import { Icon, Login, Sidebar } from "./chrome";
 import { Progress, Reader, RoundList } from "./practice";
 import { Analytics } from "./analytics";
 import { Profile } from "./profile";
+import { findRoundNumber } from "../lib/round-numbers.mjs";
 import {
   api,
   type Bank,
@@ -66,7 +67,14 @@ export default function Studio({
     window.scrollTo(0, 0);
   }
   async function open(id: number) {
-    setRound(await api("round", { id }));
+    const result = await api("round", { id });
+    let rounds = data.rounds;
+    if (findRoundNumber(rounds, id) === null) {
+      const fresh = await api("dashboard");
+      setData(fresh);
+      rounds = fresh.rounds;
+    }
+    setRound({...result, number: findRoundNumber(rounds, id)});
     window.scrollTo(0, 0);
   }
   const openSaved = (id: number) => void perform(() => open(id));
@@ -128,7 +136,7 @@ export default function Studio({
                     <section className="place-marker">
                       <div className="round-tab">
                         <span>Ronda</span>
-                        <strong>{pending.id}</strong>
+                        <strong>{pending.number}</strong>
                       </div>
                       <div className="resume-copy">
                         <p>Donde te quedaste</p>

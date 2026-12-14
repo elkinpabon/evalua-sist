@@ -45,7 +45,7 @@ export function RoundList({
           <div className="round-info">
             <strong>{r.title}</strong>
             <small>
-              Ronda {r.id} · {dateLabel(r.started_at)} · {r.answered}/{r.total}{" "}
+              Ronda {r.number} · {dateLabel(r.started_at)} · {r.answered}/{r.total}{" "}
               respondidas
             </small>
           </div>
@@ -84,7 +84,7 @@ export function Progress({ data }: { data: Dashboard }) {
             {recent.map((r) => (
               <span
                 key={r.id}
-                title={`Ronda ${r.id}: ${percent(r.correct, r.total)} %`}
+                title={`Ronda ${r.number}: ${percent(r.correct, r.total)} %`}
               >
                 <b
                   style={{
@@ -185,7 +185,7 @@ export function Reader({
         position: q.position,
         choice,
       });
-      update(graded);
+      update({...graded, number: round.number});
       const item = graded.items[index];
       if (item.chosen !== null) {
         sound.play(item.answer === item.chosen);
@@ -202,7 +202,7 @@ export function Reader({
         <span className="context">
           <Icon name="book" /> Cuaderno de ronda
         </span>
-        <h2>Ronda {round.id}</h2>
+        <h2>Ronda {round.number ?? "en curso"}</h2>
         <p>{round.title}</p>
         <dl>
           <div>
@@ -326,13 +326,14 @@ export function Reader({
                     e.preventDefault();
                     const reason = new FormData(e.currentTarget).get("reason");
                     void perform(async () =>
-                      update(
-                        await api("reason", {
+                        update({
+                          ...await api("reason", {
                           id: round.id,
                           position: q.position,
                           reason,
+                          }),
+                          number: round.number,
                         }),
-                      ),
                     );
                   }}
                 >

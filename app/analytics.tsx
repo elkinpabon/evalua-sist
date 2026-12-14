@@ -80,11 +80,11 @@ export function Analytics({
           body={(r: SessionRow) => (
             <button
               className="text-button"
-              aria-label={`Abrir ronda ${r.id}`}
+              aria-label={`Abrir ronda ${r.number}`}
               disabled={busy}
               onClick={() => open(r.id)}
             >
-              {r.id}
+              {r.number}
             </button>
           )}
         />
@@ -96,7 +96,7 @@ export function Analytics({
                 {r.answered} / {r.total}
               </small>
               <ProgressBar
-                aria-label={`Avance de la ronda ${r.id}`}
+                  aria-label={`Avance de la ronda ${r.number}`}
                 value={percent(r.answered, r.total)}
                 showValue={false}
               />
@@ -118,9 +118,9 @@ export function Analytics({
           <ol>
             {scores.map((r) => (
               <li key={r.id}>
-                <span>Ronda {r.id}</span>
+                <span>Ronda {r.number}</span>
                 <ProgressBar
-                  aria-label={`Puntuación de la ronda ${r.id}`}
+                  aria-label={`Puntuación de la ronda ${r.number}`}
                   value={percent(r.correct, r.total)}
                   showValue={false}
                 />

@@ -8,6 +8,7 @@ export type User = {
 };
 export type Bank = { id: number; title: string; quantity: number };
 export type SessionRow = {
+  number: number;
   bank_id: number;
   id: number;
   title: string;
@@ -27,6 +28,7 @@ export type Question = {
   reason: string | null;
 };
 export type Round = {
+  number: number | null;
   id: number;
   title: string;
   finished_at: string | null;
