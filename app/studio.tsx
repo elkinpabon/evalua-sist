@@ -215,9 +215,9 @@ export default function Studio({
                             />
                           </label>
                           <small>
-                            {active?.quantity ?? 0} disponibles
+                            {active?.seen ?? 0} de {active?.quantity ?? 0} preguntas vistas
                             <br />
-                            Sin repetir
+                            Prioridad a las menos vistas
                           </small>
                         </div>
                         <button

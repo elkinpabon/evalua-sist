@@ -6,7 +6,7 @@ export type User = {
   displayName: string;
   avatar: Emblem;
 };
-export type Bank = { id: number; title: string; quantity: number };
+export type Bank = { id: number; title: string; quantity: number; seen:number };
 export type SessionRow = {
   number: number;
   bank_id: number;

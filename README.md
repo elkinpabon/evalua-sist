@@ -24,13 +24,13 @@ La aplicación requiere iniciar sesión antes de acceder a los bancos y al histo
 
 ### Panel de estudio
 
-Desde el panel puedes retomar una ronda pendiente o configurar una nueva: eliges el banco y el número de preguntas. La selección es aleatoria y no repite preguntas dentro de la misma ronda.
+Desde el panel puedes retomar una ronda pendiente o configurar una nueva: eliges el banco y el número de preguntas. La selección prioriza las preguntas que menos veces han aparecido en tus rondas y elige aleatoriamente entre ellas. No se repiten preguntas dentro de una misma ronda; las incluidas en rondas incompletas también cuentan como vistas.
 
 ![Panel de estudio en escritorio](docs/capturas/panel.png)
 
 ### Simulador
 
-Al responder, la plataforma indica si acertaste y muestra la justificación disponible. Puedes elegir entre dos modos:
+Al responder, la plataforma indica si acertaste y muestra la justificación disponible. Al terminar, el resumen muestra la cantidad de aciertos y permite revisar las respuestas correctas e incorrectas por separado. Puedes elegir entre dos modos:
 
 - **Manual:** seleccionas la respuesta, la compruebas y avanzas cuando quieras.
 - **Rápido:** la respuesta se comprueba al seleccionarla y, tras una cuenta regresiva de tres segundos, continúa la siguiente pregunta. Puedes desactivar este modo y controlar el sonido.

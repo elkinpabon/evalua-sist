@@ -4,6 +4,7 @@ import { Icon } from "./chrome";
 import { questionText } from "../lib/question-text.mjs";
 import { QuestionCopy, InlineText } from "./question-copy";
 import { useAnswerSound } from "./answer-sound";
+import { RoundResults } from "./round-results";
 import {
   api,
   dateLabel,
@@ -55,7 +56,7 @@ export function RoundList({
             onClick={() => open(r.id)}
           >
             {r.finished_at
-              ? `${percent(r.correct, r.total)} % · Revisar`
+              ? `${r.correct}/${r.total} · Resultados`
               : "Retomar"}
             <Icon name="angle-right" />
           </button>
@@ -131,6 +132,7 @@ export function Reader({
     ),
   );
   const [selected, setSelected] = useState<number | null>(null);
+  const [showResults, setShowResults] = useState(Boolean(round.finished_at));
   const [quick, setQuick] = useState(() => {
     try {
       return localStorage.getItem("educasist.mode") === "quick";
@@ -189,12 +191,18 @@ export function Reader({
       const item = graded.items[index];
       if (item.chosen !== null) {
         sound.play(item.answer === item.chosen);
-        if (quick && index + 1 < graded.items.length) {
+        if (graded.finished_at) {
+          setAutoNext(null);
+          setShowResults(true);
+        } else if (quick && index + 1 < graded.items.length) {
           setSecondsLeft(ADVANCE_SECONDS);
           setAutoNext(index + 1);
         }
       }
     });
+  }
+  if (showResults && round.finished_at) {
+    return <RoundResults round={round} exit={()=>exit("Historial")} review={i=>{flip(i);setShowResults(false);}}/>;
   }
   return (
     <div className="reading-layout">
@@ -238,11 +246,12 @@ export function Reader({
           </button>
         </div>
         {round.finished_at && (
-          <p className="message good">
+          <div className="message good">
             Ronda completada:{" "}
             {round.items.filter((i) => i.answer === i.chosen).length} aciertos
             de {round.items.length}.
-          </p>
+            <button className="text-button" onClick={()=>setShowResults(true)}>Ver resultados</button>
+          </div>
         )}
         <div className="question-header">
           <h1>Pregunta {index + 1}</h1>
@@ -377,9 +386,9 @@ export function Reader({
               <button
                 className="primary"
                 disabled={busy}
-                onClick={() => exit("Historial")}
+                onClick={() => setShowResults(true)}
               >
-                Ver historial
+                  Ver resultados
               </button>
             )
           )}
