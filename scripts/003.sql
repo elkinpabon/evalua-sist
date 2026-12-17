@@ -1,0 +1,1 @@
+ALTER TABLE round_items ADD COLUMN IF NOT EXISTS answered_at DATETIME(6) NULL;

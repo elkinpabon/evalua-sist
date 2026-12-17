@@ -4,7 +4,7 @@ import { db, rows } from '../lib/db.mjs';
 import { saveBank } from '../lib/banks.mjs';
 
 try {
-  for (const file of ['001.sql','002.sql']) {
+  for (const file of ['001.sql','002.sql','003.sql']) {
     const migration = await readFile(new URL(file,import.meta.url),'utf8');
     for (const sql of migration.split(';').filter(s=>s.trim())) await db().query(sql);
   }

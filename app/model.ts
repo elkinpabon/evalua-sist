@@ -6,8 +6,8 @@ export type User = {
   displayName: string;
   avatar: Emblem;
 };
-export type Bank = { id: number; title: string; quantity: number; seen:number; failed:number };
-export type FailedQuestion = { id:number; stem:string; failures:number };
+export type Bank = { id: number; title: string; quantity: number; seen:number; failed:number; needsReview:number };
+export type FailedQuestion = { id:number; stem:string; failures:number; streak:number; mastered:boolean };
 export type SessionRow = {
   number: number;
   bank_id: number;

@@ -64,7 +64,15 @@ export default function Studio({
     requestId.current = null;
   }
   async function navigate(s: Section) {
-    if (round) setData(await api("dashboard"));
+    if (round) {
+      const fresh=await api("dashboard");
+      setData(fresh);
+      if (practiceType==="errores") {
+        const available=fresh.banks.find(b=>b.id===bank)?.needsReview??0;
+        if (!available) {setPracticeType("general");setCount(String(Math.min(70,fresh.banks.find(b=>b.id===bank)?.quantity??1)));}
+        else setCount(current=>String(Math.min(Number(current)||available,available)));
+      }
+    }
     setRound(null);
     setSection(s);
     window.scrollTo(0, 0);
@@ -207,11 +215,11 @@ export default function Studio({
                           <select value={practiceType} onChange={e=>{
                             const mode=e.target.value as "general"|"errores";
                             setPracticeType(mode);
-                            setCount(String(Math.min(70,mode==="errores"?(active?.failed??0):(active?.quantity??0))));
+                            setCount(String(Math.min(70,mode==="errores"?(active?.needsReview??0):(active?.quantity??0))));
                             requestId.current=null;
                           }}>
                             <option value="general">Todas las preguntas</option>
-                            <option value="errores" disabled={!active?.failed}>Preguntas falladas ({active?.failed??0})</option>
+                            <option value="errores" disabled={!active?.needsReview}>Repaso para dominar ({active?.needsReview??0})</option>
                           </select>
                         </label>
                         <div className="count-row">
@@ -221,7 +229,7 @@ export default function Studio({
                               type="number"
                               required
                               min={1}
-                              max={(practiceType==="errores"?active?.failed:active?.quantity) || 1}
+                              max={(practiceType==="errores"?active?.needsReview:active?.quantity) || 1}
                               value={count}
                               onChange={(e) => {
                                 setCount(e.target.value);
@@ -231,10 +239,10 @@ export default function Studio({
                           </label>
                           <small>
                             {practiceType==="errores"
-                              ? `${active?.failed??0} preguntas falladas disponibles`
+                              ? `${active?.needsReview??0} preguntas pendientes de dominar`
                               : `${active?.seen??0} de ${active?.quantity??0} preguntas vistas`}
                             <br />
-                            {practiceType==="errores"?"Prioridad a las más falladas":"Prioridad a las menos vistas"}
+                            {practiceType==="errores"?"Prioridad a las que necesitan más práctica":"Prioridad a las menos vistas"}
                           </small>
                         </div>
                         <button
