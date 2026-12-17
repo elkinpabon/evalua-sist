@@ -37,6 +37,14 @@ Al responder, la plataforma indica si acertaste y muestra la justificación disp
 
 ![Ronda de preguntas en escritorio](docs/capturas/simulador.png)
 
+### Resultados de la ronda
+
+Al finalizar, consulta tus aciertos y cambia entre las pestañas **Incorrectas** y **Correctas**. Cada pregunta muestra la respuesta correcta y su justificación; en los errores también aparece la opción que elegiste.
+
+| Respuestas incorrectas | Respuestas correctas |
+|:---:|:---:|
+| ![Revisión de respuestas incorrectas en escritorio](docs/capturas/resultados-incorrectas.png) | ![Revisión de respuestas correctas en escritorio](docs/capturas/resultados-correctas.png) |
+
 ### Avances
 
 El registro muestra aciertos, errores, rondas en curso y completadas. También permite filtrar por banco y revisar los resultados de las últimas rondas.
@@ -50,6 +58,8 @@ La navegación se adapta a pantallas pequeñas para consultar el panel, seguir u
 | Panel | Simulador | Avances |
 |:---:|:---:|:---:|
 | ![Panel en móvil](docs/capturas/panel-movil.png) | ![Simulador en móvil](docs/capturas/simulador-movil.png) | ![Avances en móvil](docs/capturas/avances-movil.png) |
+
+<p align="center"><img src="docs/capturas/resultados-movil.png" alt="Revisión de resultados en móvil" width="300"></p>
 
 Las capturas muestran datos de ejemplo de una cuenta real; los resultados pueden cambiar con nuevas prácticas.
 

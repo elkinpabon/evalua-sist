@@ -473,3 +473,30 @@
 .result-reason { color:var(--muted); }
 .result-list .text-button { padding-left:0; }
 .results-empty { padding:1.5rem 0; color:var(--muted); }
+.results-heading { display:flex; align-items:flex-start; gap:1rem; }
+.results-symbol { display:grid; place-items:center; flex-shrink:0; width:48px; height:48px; color:var(--wine); background:#f4e6e9; border-radius:12px; font-size:1.25rem; }
+.result-tabs { gap:.35rem; margin-top:1.15rem; }
+.result-tabs button { gap:.45rem; border-radius:8px 8px 0 0; }
+.result-tabs button[aria-selected="true"] { background:#f7edef; }
+.result-list { display:grid; gap:1rem; padding:1.2rem 0; }
+.result-list li { padding:1.2rem; border:1px solid var(--rule); border-radius:10px; background:white; }
+.result-meta { display:flex; justify-content:space-between; align-items:center; gap:.5rem; }
+.result-status { display:inline-flex; align-items:center; gap:.35rem; font-size:.78rem; font-weight:700; }
+.is-correct .result-status { color:#286047; }
+.is-incorrect .result-status { color:#a13b4d; }
+.result-list .result-stem { margin:.85rem 0 1rem; font-weight:600; }
+.result-answers { display:grid; gap:.5rem; }
+.result-answer { padding:.8rem .9rem; border-radius:7px; border-left:3px solid; }
+.result-answer span,.result-explanation span { display:flex; gap:.4rem; align-items:center; font-size:.8rem; font-weight:750; }
+.result-list .result-answer p,.result-list .result-explanation p { margin:.35rem 0 0; }
+.answer-selected { border-color:#b5505e; background:#fff1f1; color:#702b37; }
+.answer-correct { border-color:#51916a; background:#eff8f1; color:#28553c; }
+.result-explanation { margin-top:.85rem; padding:.15rem 0 .15rem .9rem; border-left:2px solid #d3c1c8; color:var(--muted); }
+.result-review { background:transparent; color:var(--berry); padding:.5rem 0 0; min-height:44px; }
+.result-review:hover { text-decoration:underline; }
+@media(max-width:720px) {
+  .results-heading { gap:.65rem; }
+  .results-symbol { width:40px; height:40px; }
+  .result-list li { padding:1rem; }
+  .result-tabs button { padding-inline:.65rem; font-size:.9rem; }
+}
