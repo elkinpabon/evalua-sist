@@ -1,0 +1,1 @@
+ALTER TABLE round_items ADD COLUMN IF NOT EXISTS option_order CHAR(4) NULL;

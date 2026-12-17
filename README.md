@@ -26,6 +26,8 @@ La aplicación requiere iniciar sesión antes de acceder a los bancos y al histo
 
 Desde el panel puedes retomar una ronda pendiente o configurar una nueva: eliges el banco y el número de preguntas. La selección prioriza las preguntas que menos veces han aparecido en tus rondas y elige aleatoriamente entre ellas. No se repiten preguntas dentro de una misma ronda; las incluidas en rondas incompletas también cuentan como vistas.
 
+En las rondas nuevas, las opciones de cada pregunta se mezclan y mantienen su orden al retomar o revisar la ronda. Las rondas anteriores conservan su orden original.
+
 También puedes elegir **Repaso para dominar** para practicar las preguntas que has fallado y aún no has acertado dos veces consecutivas desde el último error. Se priorizan las que no tienen aciertos consecutivos y, después, las que acumulan más fallos; los empates se mezclan. Una pregunta vuelve al repaso si se falla otra vez. Los intentos anteriores a esta función se ordenan aproximadamente por la fecha de inicio de su ronda, porque no se registraba cuándo se respondió cada pregunta.
 
 ![Panel de estudio en escritorio](docs/capturas/panel.png)
