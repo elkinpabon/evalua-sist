@@ -6,7 +6,8 @@ export type User = {
   displayName: string;
   avatar: Emblem;
 };
-export type Bank = { id: number; title: string; quantity: number; seen:number };
+export type Bank = { id: number; title: string; quantity: number; seen:number; failed:number };
+export type FailedQuestion = { id:number; stem:string; failures:number };
 export type SessionRow = {
   number: number;
   bank_id: number;
@@ -38,6 +39,7 @@ export type Section = "Panel" | "Bancos" | "Historial" | "Avances" | "Perfil";
 export type Perform = (work: () => Promise<void>) => Promise<void>;
 
 type Replies = {
+  failed: FailedQuestion[];
   profile: Pick<User, "displayName" | "avatar">;
   login: { ok: true };
   logout: { ok: true };

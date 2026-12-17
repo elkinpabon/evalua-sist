@@ -1,6 +1,6 @@
 import { currentUser,login,logout } from '../../../lib/auth.mjs';
 import { newRound, saveBank } from '../../../lib/banks.mjs';
-import { dashboard,getRound,respond } from '../../../lib/rounds.mjs';
+import { dashboard,failedQuestions,getRound,respond } from '../../../lib/rounds.mjs';
 import { InputError } from '../../../lib/parser.mjs';
 import { rows } from '../../../lib/db.mjs';
 import { isEmblem } from '../../emblems';
@@ -28,11 +28,12 @@ export async function POST(req,{params}) {
       }
       case 'logout': await logout(); data={ok:true}; break;
       case 'dashboard': data=await dashboard(user.id); break;
+      case 'failed': data=await failedQuestions(user.id,body.bank); break;
       case 'upload':
         if (user.role!=='admin') return fail('Se requiere un administrador.',403);
         if (typeof body.text!=='string' || Buffer.byteLength(body.text)>2_000_000 || !body.title?.trim() || body.title.length>180) throw new InputError('Revisa el título y el límite de 2 MB.');
         data={id:await saveBank(user.id,body.title.trim(),body.text)}; break;
-      case 'start': data={id:await newRound(user.id,body.bank,body.count,body.requestId)}; break;
+      case 'start': data={id:await newRound(user.id,body.bank,body.count,body.requestId,body.mode)}; break;
       case 'round': data=await getRound(user.id,body.id); break;
       case 'answer':
         await respond(user.id,body.id,body.position,body.choice);

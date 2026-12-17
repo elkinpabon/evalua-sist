@@ -4,6 +4,7 @@ import { Icon, Login, Sidebar } from "./chrome";
 import { Progress, Reader, RoundList } from "./practice";
 import { Analytics } from "./analytics";
 import { Profile } from "./profile";
+import { FailedReview } from "./failed-review";
 import { findRoundNumber } from "../lib/round-numbers.mjs";
 import {
   api,
@@ -32,6 +33,7 @@ export default function Studio({
   const first = initial?.banks[0];
   const [bank, setBank] = useState(first?.id ?? 0),
     [count, setCount] = useState(String(Math.min(70, first?.quantity ?? 70)));
+  const [practiceType,setPracticeType]=useState<"general"|"errores">("general");
   const active = data.banks.find((b) => b.id === bank);
   const pending = data.rounds.find((r) => !r.finished_at);
   const lock = useRef(false),
@@ -57,6 +59,7 @@ export default function Studio({
   }
   function pick(b: Bank) {
     setBank(b.id);
+    setPracticeType("general");
     setCount(String(Math.min(70, b.quantity)));
     requestId.current = null;
   }
@@ -171,6 +174,7 @@ export default function Studio({
                               bank,
                               count: Number(count),
                               requestId: requestId.current,
+                              mode: practiceType,
                             });
                             await open(id);
                             requestId.current = null;
@@ -199,6 +203,17 @@ export default function Studio({
                             ))}
                           </select>
                         </label>
+                        <label>Tipo de práctica
+                          <select value={practiceType} onChange={e=>{
+                            const mode=e.target.value as "general"|"errores";
+                            setPracticeType(mode);
+                            setCount(String(Math.min(70,mode==="errores"?(active?.failed??0):(active?.quantity??0))));
+                            requestId.current=null;
+                          }}>
+                            <option value="general">Todas las preguntas</option>
+                            <option value="errores" disabled={!active?.failed}>Preguntas falladas ({active?.failed??0})</option>
+                          </select>
+                        </label>
                         <div className="count-row">
                           <label>
                             Preguntas por ronda
@@ -206,7 +221,7 @@ export default function Studio({
                               type="number"
                               required
                               min={1}
-                              max={active?.quantity ?? 1}
+                              max={(practiceType==="errores"?active?.failed:active?.quantity) || 1}
                               value={count}
                               onChange={(e) => {
                                 setCount(e.target.value);
@@ -215,9 +230,11 @@ export default function Studio({
                             />
                           </label>
                           <small>
-                            {active?.seen ?? 0} de {active?.quantity ?? 0} preguntas vistas
+                            {practiceType==="errores"
+                              ? `${active?.failed??0} preguntas falladas disponibles`
+                              : `${active?.seen??0} de ${active?.quantity??0} preguntas vistas`}
                             <br />
-                            Prioridad a las menos vistas
+                            {practiceType==="errores"?"Prioridad a las más falladas":"Prioridad a las menos vistas"}
                           </small>
                         </div>
                         <button
@@ -227,6 +244,7 @@ export default function Studio({
                           Comenzar ronda
                         </button>
                       </form>
+                      {active&&<FailedReview key={active.id} bank={active} perform={perform} busy={busy}/>}
                     </section>
                     <Progress data={data} />
                   </div>
